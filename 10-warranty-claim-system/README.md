@@ -4,6 +4,8 @@ End-to-end warranty claim processing built in n8n for a battery manufacturer use
 
 Live claim form: https://ahmadali810.github.io/ags-warranty-claim.html
 
+![Warranty Claim System workflow](./screenshot.png)
+
 ## The problem
 
 Warranty claims usually arrive by phone, WhatsApp and dealer visits, then sit in inboxes and registers. Staff manually check the serial number, work out whether the warranty period has expired, inform the customer, and somehow remember which claims are still pending. Every step depends on someone remembering to do it.
