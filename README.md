@@ -7,6 +7,16 @@ A practical portfolio of business-process automation systems built with n8n and 
 
 I build systems that reduce repetitive admin work, improve response speed, organize operational data and make business processes easier to manage. The projects below demonstrate implementation patterns and technical problem-solving. They are not presented as paid client deployments unless explicitly stated.
 
+**Live portfolio:** [ahmadali810.github.io](https://ahmadali810.github.io/) — three of these systems are shown working live on the page, and the warranty claim form is public at [ags-warranty-claim.html](https://ahmadali810.github.io/ags-warranty-claim.html).
+
+## What these projects prove
+
+- **End-to-end ownership** — intake, verification, decision, notification, tracking and reporting in one connected flow, not isolated demos. The Warranty Claim System runs three linked flows: claim decision, a daily pending-claims PDF report, and a completion form that closes the loop.
+- **AI with guardrails** — language models are used where judgement helps (eligibility assessment, reply classification, support answers), always with structured outputs, branching on data, and a human owning the final decision.
+- **Operational data discipline** — every workflow writes to a register or CRM sheet with statuses, so work is visible and follow-up does not depend on memory.
+- **Honest status** — each project README states what is a prototype, what needs credentials, and what must be tested before production. Nothing here is dressed up as a client result it is not.
+
+
 ## Projects
 
 | Project | Purpose | Format |
@@ -20,6 +30,7 @@ I build systems that reduce repetitive admin work, improve response speed, organ
 | [B2B Lead Management](./07-b2b-lead-management-ai-outreach/) | SDR pipeline patterns with simulated integrations | Demonstration |
 | [Vapi Voice Agent](./08-rag-voice-agent/) | Phone assistant configuration for support and lead qualification | Vapi config |
 | [Attendance & Payroll](./09-salary-payroll-automation/) | Attendance aggregation and payroll reporting | n8n prototype |
+| [Warranty Claim System](./10-warranty-claim-system/) | Claim form intake, serial verification, AI eligibility decision, claim tracking and daily pending-claims PDF report | n8n + web form |
 
 ## Core capabilities
 
@@ -29,6 +40,9 @@ I build systems that reduce repetitive admin work, improve response speed, organ
 - Knowledge retrieval and AI-assisted customer support
 - Voice-agent configuration and backend integration patterns
 - JavaScript in n8n Code nodes, JSON mapping and workflow debugging
+- Structured LLM decisions with output parsers and approval branching
+- Scheduled reporting: HTML report building, PDF generation and email delivery
+- Public web forms connected to n8n webhooks with field normalization
 
 ## Review and setup
 
