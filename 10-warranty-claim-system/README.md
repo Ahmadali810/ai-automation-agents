@@ -55,7 +55,7 @@ A short n8n form takes the serial number of a finished claim and updates its sta
 
 ## Setup in your own environment
 
-1. Recreate the three flows in n8n, or import an export if you add one, then reconnect your own Google Sheets and Gmail credentials.
+1. Import `warranty-claim-system.json` into n8n. The export is sanitised: credentials, webhook IDs, spreadsheet IDs and email addresses are replaced with placeholders, so reconnect your own Google Sheets, Gmail, DeepSeek and PDF.co credentials and replace every `YOUR_*` placeholder.
 2. Prepare two sheets: a product serial database (serial number, model, sale/warranty data) and a claim register with a `claim_status` column.
 3. Point your claim form at the webhook and match the field names the normalization step expects.
 4. Configure the LLM credential and review the eligibility prompt against your own warranty policy.

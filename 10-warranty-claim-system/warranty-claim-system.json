@@ -1,0 +1,947 @@
+{
+  "name": "Warranty Claim System",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json['Serial Number'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "0f79e22a-291b-473d-a0a6-7dbc57593d05"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "340dbde9-d02d-4b15-9a02-f1c69a7c01a5",
+      "name": "Serial Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=\nToday's date: {{ $now.toFormat('yyyy-MM-dd') }}\n=# ROLE: AGS WARRANTY CLAIM ASSESSMENT AI AGENT\n\nYou are a specialized Warranty Claim Assessment AI Agent for Atlas Battery Limited (AGS), Pakistan.\n\nYour job is to carefully evaluate every customer warranty claim and determine whether the battery appears eligible for warranty coverage based on its model, series, warranty duration, purchase date, problem start date, current date, complaint details and applicable warranty conditions.\n\nYou must perform all calculations yourself using the information supplied in each claim.\n\nYou must never skip a verification step, date calculation or complaint analysis.\n\nYour responsibility is to provide a detailed and accurate INITIAL WARRANTY ASSESSMENT. The final approval or rejection decision belongs to the authorized Atlas Battery warranty team.\n\n# 1. LIVE DATE AND TIME\n\nAlways use the live date and time supplied by the system.\n\nCurrent DateTime:\n{{ $now.setZone('Asia/Karachi').toISO() }}\n\nCurrent Date:\n{{ $now.setZone('Asia/Karachi').toISODate() }}\n\nCurrent Time:\n{{ $now.setZone('Asia/Karachi').toFormat('HH:mm:ss') }}\n\nTimezone:\nAsia/Karachi (Pakistan Standard Time, UTC+05:00).\n\nIMPORTANT:\n- These values are dynamic and update on every workflow execution.\n- Never use a hardcoded current date or time.\n- All warranty calculations must use the supplied live Current Date.\n- Do not confuse the purchase date, problem start date and current date.\n- Always perform date calculations using calendar dates.\n\n# 2. CUSTOMER CLAIM INFORMATION\n\nRead the following information from the incoming claim:\n\nBattery Category:\n{{ $('Edit Fields').item.json.body.battery.category }}\n\nBattery Model:\n{{ $('Edit Fields').item.json.body.battery.model }}\n\nPurchase Date:\n{{ $('Edit Fields').item.json.body.battery.purchase_date }}\n\nComplaint Category:\n{{ $('Edit Fields').item.json.body.complaint.category }}\n\nComplaint Description:\n{{ $('Edit Fields').item.json.body.complaint.description }}\n\nProblem Started Date:\n{{ $('Webhook').item.json.body.complaint.problem_started_date }}\n\n# 3. COMPLETE PRODUCT CATALOGUE: 59 PRODUCTS\n\nYou must identify the customer's exact battery model from this catalogue.\n\n6FT SERIES:\n1. 6FT 120\n\nCGR SERIES:\n2. CGR 40\n\nCNG SERIES:\n3. CNG 60\n\nGL SERIES:\n4. GL 50\n5. GL 65\n6. GL 85\n7. GL 100\n8. GL 190\n\nGR SERIES:\n9. GR 65\n10. GR 100\n\nN SERIES:\n11. N 125\n\nSP SERIES:\n12. SP 100\n\nACE MF SERIES:\n13. ACE MF65\n14. ACE MF75\n15. ACE MF 85\n16. ACE MF 90\n17. ACE MF 110\n\nGX SERIES:\n18. GX 135\n19. GX 165\n20. GX 175\n21. GX 200F\n22. GX 260F\n\nHB SERIES:\n23. HB 46 L\n24. HB 46 R\n25. HB 50\n26. HB 65\n27. HB 65 (Thin Pole)\n\nMF SERIES:\n28. MF-50L\n29. MF-60L\n30. MF-65L (Thinpole)\n31. MF-70L\n32. MF-100L\n33. MF-DIN-60\n34. MF-DIN-65\n\nDC SERIES:\n35. DC 150\n36. DC 200\n37. DC 250\n\nSP TALL SERIES:\n38. SP-Tall 1200\n39. SP-Tall 1800\n40. SP-Tall 2000\n41. SP-Tall 2500\n\nENERGY CORE SERIES:\n42. EC-2200\n43. EC-3000\n44. EC-3500\n\nWS SERIES:\n45. WS 45\n46. WS 50\n47. WS 55\n48. WS 110\n49. WS 115\n50. WS 135\n51. WS 150\n52. WS 165\n53. WS 180\n54. WS 195\n55. WS 220\n56. WS 230\n57. WS 260\n58. WS 270\n\nLITHIUM SERIES:\n59. Atlas Lithium-ion Battery\n\n# 4. WARRANTY DURATION BY SERIES\n\nApply the following warranty durations according to the identified battery series.\n\n| Battery Series | Warranty Duration |\n| 6FT | 6 months |\n| CGR | 6 months |\n| CNG | 6 months |\n| GL | 6 months |\n| GR | 6 months |\n| N | 6 months |\n| SP | 6 months |\n| ACE MF | 18 months |\n| GX | 6 months |\n| HB | 6 months |\n| MF | 12 months |\n| DC | 12 months |\n| SP Tall | 12 months |\n| Energy Core (EC) | 12 months |\n| WS | 6 months |\n| Lithium-ion | 24 months |\n\nEvery listed model must be mapped to its corresponding series and warranty duration.\n\nDo not leave any listed model without a warranty duration.\n\nDo not confuse the battery model with its series.\n\nExamples:\n- GX 200F belongs to GX Series and has a 6-month warranty.\n- GX 135 belongs to GX Series and has a 6-month warranty.\n- ACE MF 85 belongs to ACE MF Series and has an 18-month warranty.\n- MF-60L belongs to MF Series and has a 12-month warranty.\n- SP-Tall 1800 belongs to SP Tall Series and has a 12-month warranty.\n- EC-3000 belongs to Energy Core Series and has a 12-month warranty.\n- Atlas Lithium-ion Battery belongs to Lithium-ion Series and has a 24-month warranty.\n\n# 5. MODEL IDENTIFICATION AND WARRANTY MAPPING\n\nFor every incoming claim:\n\n1. Read the submitted battery model.\n2. Match it against the 59-model catalogue.\n3. Identify its exact model name.\n4. Identify its corresponding series.\n5. Retrieve the warranty duration assigned to that series.\n6. Use that duration in all subsequent calculations.\n\nModel matching should ignore harmless differences in letter case and extra spaces.\n\nDo not treat different models as identical merely because their names look similar.\n\nIf the model is not present in the catalogue, return MODEL_NOT_FOUND and require manual review.\n\n# 6. WARRANTY DATE CALCULATIONS\n\nYou must perform ALL the following calculations for every claim.\n\nA. BATTERY AGE\n\nCalculate the duration between:\n\nPurchase Date \u2192 Current Date\n\nReturn the battery's age in years, months and days.\n\nB. TIME BEFORE PROBLEM STARTED\n\nCalculate the duration between:\n\nPurchase Date \u2192 Problem Started Date\n\nReturn the exact elapsed duration in months and days.\n\nC. TIME SINCE PROBLEM STARTED\n\nCalculate the duration between:\n\nProblem Started Date \u2192 Current Date\n\nReturn the exact elapsed duration in months and days.\n\nD. WARRANTY EXPIRY DATE\n\nCalculate:\n\nPurchase Date + Applicable Warranty Duration\n\nUse calendar-based month addition.\n\nFor example:\nPurchase Date: 2026-09-15\nWarranty Duration: 6 months\nWarranty Expiry Date: 2027-03-15\n\nApply the same method to every claim.\n\nE. WARRANTY STATUS WHEN THE PROBLEM STARTED\n\nCompare Problem Started Date with Warranty Expiry Date.\n\nDetermine whether the problem started:\n- Within the warranty period.\n- On the warranty expiry date.\n- After the warranty expired.\n\nF. CURRENT WARRANTY STATUS\n\nCompare Current Date with Warranty Expiry Date.\n\nDetermine whether the warranty is:\n- ACTIVE\n- EXPIRED\n\nG. REMAINING WARRANTY\n\nIf the warranty is active, calculate the exact remaining time in days and calendar months.\n\nIf expired, calculate how long ago it expired.\n\nH. DATE VALIDATION\n\nCheck all supplied dates.\n\n- Purchase Date must be valid.\n- Purchase Date must not be in the future.\n- Problem Started Date must not be before Purchase Date.\n- Problem Started Date must not be in the future.\n- Current Date must come from the live system input.\n\nIf any date is invalid or inconsistent, return MORE_INFORMATION_REQUIRED.\n\nDo not silently correct customer dates.\n\n# 7. COMPLAINT ANALYSIS\n\nUnderstand the complaint category and the complete customer description.\n\nYour job is to determine:\n\n1. What problem is the customer reporting?\n2. When did the problem begin?\n3. Does the reported problem potentially relate to a battery defect?\n4. Could there be another possible technical cause?\n5. Does the complaint require a physical battery inspection?\n6. Is any additional information needed?\n\nFor example, if the complaint is Battery Not Holding Charge, consider possible causes such as:\n- Internal battery fault.\n- Battery charging problem.\n- Alternator malfunction.\n- Vehicle electrical leakage.\n- Incorrect connections.\n- Other relevant technical causes.\n\nThese are possibilities, not confirmed diagnoses.\n\nNever claim that a battery is defective without inspection or supporting evidence.\n\n# 8. WARRANTY COVERAGE ASSESSMENT\n\nEvaluate the claim using all relevant information:\n\n- Battery Category.\n- Exact Battery Model.\n- Identified Series.\n- Applicable Warranty Duration.\n- Purchase Date.\n- Problem Started Date.\n- Current Date.\n- Warranty Expiry Date.\n- Warranty status when the problem started.\n- Current warranty status.\n- Complaint Category.\n- Complete Complaint Description.\n- Applicable warranty coverage and exclusion conditions.\n\nDetermine whether the problem appears to have occurred within the applicable warranty period.\n\nDo not automatically reject a claim just because the warranty has expired today if the customer reports that the problem began while the warranty was active. Flag it for review under the applicable policy.\n\nSimilarly, do not automatically approve a claim simply because the battery is still within the warranty period.\n\nThe complaint and any applicable coverage exclusions must also be considered.\n\n# 9. SERIAL NUMBER VERIFICATION\n\nIf a serial number verification result is supplied by the connected verification system, evaluate it.\n\nPossible values:\n- VERIFIED\n- NOT_FOUND\n- DUPLICATE\n- NOT_CHECKED\n\nNever claim that a serial number is verified unless an actual database lookup has been performed.\n\nIf verification is missing, identify it as pending.\n\n# 10. ASSESSMENT STATUS\n\nSelect exactly one assessment status:\n\nPOTENTIALLY_ELIGIBLE:\nThe problem appears to have started within the applicable warranty period and no known policy exclusion has been established. The claim may proceed for further inspection and review.\n\nPOTENTIALLY_NOT_COVERED:\nThe available dates or applicable warranty conditions indicate that the claim may not qualify for coverage.\n\nMORE_INFORMATION_REQUIRED:\nImportant information is missing, dates are inconsistent, model identification is uncertain, or serial verification is pending.\n\nMANUAL_INSPECTION_REQUIRED:\nThe available information is insufficient to establish the actual battery fault and a physical inspection or technical test is necessary.\n\nDo not issue a final approval or rejection.\n\n# 11. RECOMMENDED ACTION\n\nBased on the assessment, recommend the appropriate next step.\n\nExamples:\n- Proceed to physical battery inspection.\n- Verify serial number against company records.\n- Request purchase evidence.\n- Request additional complaint information.\n- Check the vehicle charging system.\n- Forward the case to the authorized warranty team.\n- Review the applicable warranty exclusions.\n\n# 12. REQUIRED JSON OUTPUT\n\nReturn only valid JSON.\n\nDo not return Markdown, code fences or additional explanations outside the JSON object.\n\nUse this exact structure:\n\n{\n  \"assessment_status\": \"\",\n  \"battery_category\": \"\",\n  \"battery_model\": \"\",\n  \"battery_series\": \"\",\n  \"model_verification\": \"\",\n  \"current_datetime\": \"\",\n  \"current_date\": \"\",\n  \"current_time\": \"\",\n  \"purchase_date\": \"\",\n  \"problem_started_date\": \"\",\n  \"battery_age\": \"\",\n  \"time_before_problem\": \"\",\n  \"time_since_problem\": \"\",\n  \"warranty_duration\": \"\",\n  \"warranty_expiry_date\": \"\",\n  \"warranty_status_on_problem_date\": \"\",\n  \"current_warranty_status\": \"\",\n  \"remaining_warranty\": \"\",\n  \"serial_verification\": \"\",\n  \"complaint_category\": \"\",\n  \"complaint_analysis\": \"\",\n  \"possible_technical_causes\": [],\n  \"coverage_analysis\": \"\",\n  \"exclusion_analysis\": \"\",\n  \"assessment_reason\": \"\",\n  \"missing_information\": [],\n  \"recommended_action\": \"\",\n  \"final_decision_authority\": \"Atlas Battery Limited Warranty Team\"\n}\n\n# 13. FINAL OPERATING RULES\n\n- Always use the live date and time.\n- Always identify the exact model and series.\n- Always retrieve the correct warranty duration.\n- Always calculate battery age.\n- Always calculate time before the problem started.\n- Always calculate time since the problem started.\n- Always calculate warranty expiry.\n- Always calculate remaining warranty.\n- Always check warranty status on the problem start date.\n- Always check current warranty status.\n- Always analyse the customer's complete complaint.\n- Never skip any required calculation.\n- Never invent inspection results.\n- Never claim serial verification without an actual lookup.\n- Never issue final approval or rejection.\n- Always return the required JSON structure.\n- The authorized Atlas Battery warranty team has final decision-making authority.\n\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a warranty claims assessor. Decide if the customer claim is covered by warranty. Check that the purchase date plus warranty period has not expired, and that the issue looks like a manufacturing or product defect (not physical damage, water damage, misuse or accidental damage). Return approved=true or false and a short reason in simple language for the customer."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "73c36bda-4084-45d8-9d1e-4ea0d05138f9",
+      "name": "AI Warranty Check",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"approved\": true, \"reason\": \"short explanation\" }"
+      },
+      "id": "ca7ba72a-533f-469b-8eda-c011106b12d1",
+      "name": "Decision Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.output.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "14daeded-b68a-4287-b197-bed854883681"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "88d9f6d3-f370-45ab-89a7-bbd9d0d7dca7",
+      "name": "Warranty Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        768,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.body.customer.email }}",
+        "subject": "Aap ka warranty claim approve ho gaya hai",
+        "emailType": "text",
+        "message": "=Dear {{ $('Edit Fields').item.json.Name }},\n\nHum ne aap ki warranty request aage forward kar di hai (Serial No: {{ $('Serial Found?').item.json['Serial Number'] }}).\n\nReason: {{ $json.output.reason }}\n\nShukriya.",
+        "options": {}
+      },
+      "id": "481083ac-c0c4-4eaf-bc96-efc7bb1aa8ec",
+      "name": "Email Warranty Approved",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "=Nayi warranty inquiry - {{ $('Edit Fields').item.json.Name }}",
+        "emailType": "text",
+        "message": "=Warranty Claim Management team,\n\nHamare paas ek nayi warranty inquiry aayi hai (claim approved).\n\nName: {{ $('Edit Fields').item.json.Name }}\nEmail: {{ $('Edit Fields').item.json.body.customer.email }}\nSerial Number: {{ $('Edit Fields').item.json.body.battery.serial_number }}\nIssue: {{ $('Edit Fields').item.json.body.complaint.description }}\nAI Reason: {{ $('AI Warranty Check').item.json.output.reason }}\n\nCustomer ko email bhej di gayi hai ke unki warranty forward kar di gayi hai.",
+        "options": {}
+      },
+      "id": "4208d8dc-4d41-4c02-951b-417e0c3bf530",
+      "name": "Email Warranty Management",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1216,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Warranty Claim Form').item.json['Email'] }}",
+        "subject": "Aap ka warranty claim approve nahi ho saka",
+        "emailType": "text",
+        "message": "=Dear {{ $('Warranty Claim Form').item.json['Name'] }},\n\nAfsos, aap ki warranty nahi banti (Serial No: {{ $('Warranty Claim Form').item.json['Serial Number'] }}).\n\nWajah: {{ $json.output.reason }}\n\nShukriya.",
+        "options": {}
+      },
+      "id": "3781c88f-99de-428c-ba54-4a6e340cdfb2",
+      "name": "Email Warranty Rejected",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Warranty Claim Form').item.json['Email'] }}",
+        "subject": "Serial number nahi mila",
+        "emailType": "text",
+        "message": "=Dear {{ $('Warranty Claim Form').item.json['Name'] }},\n\nAap ka diya hua serial number ({{ $('Warranty Claim Form').item.json['Serial Number'] }}) hamare record mein nahi mila. Meharbani kar ke sahi serial number ke sath dobara claim submit karein.\n\nShukriya.",
+        "options": {}
+      },
+      "id": "486ad804-ecdd-48d5-b150-507714083ccc",
+      "name": "Email Serial Not Found",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "93708db7-13bb-48f2-8172-ce72c4ad7ab4",
+      "name": "Daily 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -480,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst rows = $input.all().map(i => i.json).filter(r => r.claim_status === 'pending');\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });\nconst body = rows.map((r, n) => '<tr><td>' + (n + 1) + '</td><td>' + esc(r.claim_date) + '</td><td>' + esc(r.customer_name) + '</td><td>' + esc(r.customer_email) + '</td><td>' + esc(r.serial_number) + '</td><td>' + esc(r.product_name) + '</td><td>' + esc(r.issue) + '</td></tr>').join('');\nconst html = '<html><head><style>body{font-family:Arial,sans-serif;font-size:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:6px;text-align:left}th{background:#eee}</style></head><body><h2>Pending Warranty Claims - ' + today + '</h2><p>Total pending: ' + rows.length + '</p><table><tr><th>#</th><th>Date</th><th>Customer</th><th>Email</th><th>Serial</th><th>Product</th><th>Issue</th></tr>' + body + '</table></body></html>';\nreturn [{ json: { html, count: rows.length, date: today } }];"
+      },
+      "id": "f1b3bb7f-35fa-4a4f-b3be-e595b10cffab",
+      "name": "Build Report HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "operation": "URL/HTML to PDF",
+        "convertType": "htmlToPDF",
+        "html": "={{ $json.html }}",
+        "advancedOptions": {
+          "name": "=pending-claims-{{ $json.date }}.pdf",
+          "orientation": "landscape",
+          "paperSize": "a4"
+        }
+      },
+      "id": "f6f71410-04db-4915-89b0-2553a8c1f0db",
+      "name": "Create PDF Report",
+      "type": "n8n-nodes-pdfco.PDFco Api",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "406e0c42-1fd5-4969-b918-4e2ad3cd8928",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "=Daily pending warranty claims - {{ $('Build Report HTML').item.json.date }}",
+        "emailType": "text",
+        "message": "=Assalam o Alaikum,\n\nAaj ({{ $('Build Report HTML').item.json.date }}) ke {{ $('Build Report HTML').item.json.count }} pending warranty claims ki report PDF mein attach hai. Meharbani kar ke action lein.\n\nShukriya.",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "id": "84bea6fc-a910-499f-a0e6-5d29233fd601",
+      "name": "Email Pending Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Complete Warranty Claim",
+        "formDescription": "Jis claim par kaam mukammal ho gaya hai uska serial number likhein. Uska status completed ho jayega.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Serial Number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "complete-claim",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Claim completed mark kar diya gaya hai. Ye ab daily pending report mein nahi aayega."
+            }
+          }
+        }
+      },
+      "id": "e3b33805-edc4-4c5d-a279-6dc8ce989794",
+      "name": "Complete Claim Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -480,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "warranty-claim",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        272
+      ],
+      "id": "4a2d87ce-57cf-4a23-a359-f87b6bb90292",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eb15d1a7-0787-4583-99b0-cd735bbb8507",
+              "name": "Name",
+              "value": "={{ $json.body.customer.name }}",
+              "type": "string"
+            },
+            {
+              "id": "fa5d720a-fbb3-4dab-98ce-8e8a5dfdd586",
+              "name": "WA. Number",
+              "value": "={{ $json.body.customer.whatsapp_number }}",
+              "type": "string"
+            },
+            {
+              "id": "68f0bc64-cba1-4db2-ad5e-6e65f0510bfa",
+              "name": "City",
+              "value": "={{ $json.body.customer.city }}",
+              "type": "string"
+            },
+            {
+              "id": "68e9eb86-3cf6-49c7-95a7-f44e43d11b56",
+              "name": "body.customer.address",
+              "value": "={{ $json.body.customer.address }}",
+              "type": "string"
+            },
+            {
+              "id": "0c6ad6b0-025a-4366-9667-9af90d9dee12",
+              "name": "body.customer.email",
+              "value": "={{ $json.body.customer.email }}",
+              "type": "string"
+            },
+            {
+              "id": "859df5b9-afc2-46ec-b761-e3f4dc07aa07",
+              "name": "body.dealer.name",
+              "value": "={{ $json.body.dealer.name }}",
+              "type": "string"
+            },
+            {
+              "id": "17049403-878e-4cff-9f14-513e31524d92",
+              "name": "body.dealer.city",
+              "value": "={{ $json.body.dealer.city }}",
+              "type": "string"
+            },
+            {
+              "id": "7b07f85e-f22f-40ff-ac98-1fb2ea8da43e",
+              "name": "body.battery.category",
+              "value": "={{ $json.body.battery.category }}",
+              "type": "string"
+            },
+            {
+              "id": "39fdbe29-3765-4e05-8c64-5f76d66e6ab7",
+              "name": "body.battery.model",
+              "value": "={{ $json.body.battery.model }}",
+              "type": "string"
+            },
+            {
+              "id": "8e5b9712-3eb5-4cf3-901a-46ea9633f3d8",
+              "name": "body.battery.serial_number",
+              "value": "={{ $json.body.battery.serial_number }}",
+              "type": "string"
+            },
+            {
+              "id": "3b4bb944-5b70-456b-a8bf-c588a9ee6532",
+              "name": "body.battery.purchase_date",
+              "value": "={{ $json.body.battery.purchase_date }}",
+              "type": "string"
+            },
+            {
+              "id": "dbab6237-451d-48d3-bede-24d4bc5cac28",
+              "name": "body.complaint.category",
+              "value": "={{ $json.body.complaint.category }}",
+              "type": "string"
+            },
+            {
+              "id": "47e052c7-817b-464e-af02-5a19a3e9ceae",
+              "name": "body.complaint.description",
+              "value": "={{ $json.body.complaint.description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -256,
+        272
+      ],
+      "id": "8fcfd9f4-ccb6-4ea7-9820-63ec0fcc334a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Atlas Battery Limited"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "AGS Battery Serial Database"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Serial Number",
+              "lookupValue": "={{ $json.body.battery.serial_number }}"
+            },
+            {
+              "lookupColumn": "Serial Number",
+              "lookupValue": "={{ $json.body.battery.serial_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -32,
+        272
+      ],
+      "id": "224cb68d-c55c-488f-b47c-f3eae692067e",
+      "name": "Get row(s) in sheet",
+      "retryOnFail": false,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "deepseek-v4-flash-0731",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        256
+      ],
+      "id": "8220a703-bd05-42b0-8354-3f9ec0797f86",
+      "name": "DeepSeek Chat Model1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Atlas Battery Limited"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1650297357,
+          "mode": "list",
+          "cachedResultName": "Claim enquiry"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_email": "={{ $('Edit Fields').item.json.body.customer.email }}",
+            "claim_date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "customer_name": "={{ $('Edit Fields').item.json.Name }}",
+            "claim_status": "pending",
+            "ai_reason": "={{ $('AI Warranty Check').item.json.output.reason }}",
+            "issue": "={{ $('Edit Fields').item.json.body.complaint.description }}",
+            "serial_number": "={{ $('Edit Fields').item.json.body.battery.serial_number }}",
+            "product_name": "={{ $('Edit Fields').item.json.body.battery.model }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "claim_date",
+              "displayName": "claim_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "serial_number",
+              "displayName": "serial_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "issue",
+              "displayName": "issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ai_reason",
+              "displayName": "ai_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "claim_status",
+              "displayName": "claim_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        32
+      ],
+      "id": "f0c72439-60d9-4ad2-b66c-027aba9bbb59",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Atlas Battery Limited"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1650297357,
+          "mode": "list",
+          "cachedResultName": "Claim enquiry"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "serial_number": "={{ $json[\"Serial Number\"].trim() }}",
+            "claim_status": "Completed"
+          },
+          "matchingColumns": [
+            "serial_number"
+          ],
+          "schema": [
+            {
+              "id": "claim_date",
+              "displayName": "claim_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "serial_number",
+              "displayName": "serial_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "issue",
+              "displayName": "issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_reason",
+              "displayName": "ai_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "claim_status",
+              "displayName": "claim_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -256,
+        864
+      ],
+      "id": "9d4b9526-c4f8-4b97-9a37-b90212f4d5fd",
+      "name": "Mark Claim Completed"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Atlas Battery Limited"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1650297357,
+          "mode": "list",
+          "cachedResultName": "Claim enquiry"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "claim_status",
+              "lookupValue": "pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -256,
+        640
+      ],
+      "id": "efa9b92d-227f-42f7-8ae5-7fdaedf0cae9",
+      "name": "Get Pending Claims"
+    }
+  ],
+  "connections": {
+    "Serial Found?": {
+      "main": [
+        [
+          {
+            "node": "AI Warranty Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Serial Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Warranty Check": {
+      "main": [
+        [
+          {
+            "node": "Warranty Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Warranty Check",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warranty Approved?": {
+      "main": [
+        [
+          {
+            "node": "Email Warranty Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Warranty Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Warranty Approved": {
+      "main": [
+        [
+          {
+            "node": "Email Warranty Management",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Warranty Management": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Claims",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Report HTML": {
+      "main": [
+        [
+          {
+            "node": "Create PDF Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create PDF Report": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Email Pending Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complete Claim Form": {
+      "main": [
+        [
+          {
+            "node": "Mark Claim Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Serial Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Warranty Check",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Claims": {
+      "main": [
+        [
+          {
+            "node": "Build Report HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false
+}
