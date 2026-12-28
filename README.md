@@ -12,8 +12,8 @@ I build systems that reduce repetitive admin work, improve response speed, organ
 ## What these projects prove
 
 - **End-to-end ownership** — intake, verification, decision, notification, tracking and reporting in one connected flow, not isolated demos. The Warranty Claim System runs three linked flows: claim decision, a daily pending-claims PDF report, and a completion form that closes the loop.
-- **AI with guardrails** — language models are used where judgement helps (eligibility assessment, reply classification, support answers), always with structured outputs, branching on data, and a human owning the final decision.
-- **Operational data discipline** — every workflow writes to a register or CRM sheet with statuses, so work is visible and follow-up does not depend on memory.
+- **AI with guardrails** — language models are used where judgement helps (eligibility assessment, reply classification, support answers), with structured outputs where a decision depends on them, branching on data, and a human owning the final decision.
+- **Operational data discipline** — most workflows write to a register or CRM sheet with statuses, so work is visible and follow-up does not depend on memory.
 - **Honest status** — each project README states what is a prototype, what needs credentials, and what must be tested before production. Nothing here is dressed up as a client result it is not.
 
 

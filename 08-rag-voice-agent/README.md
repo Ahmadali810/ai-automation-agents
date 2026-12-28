@@ -16,10 +16,10 @@ This folder contains a Vapi assistant configuration JSON, not an n8n workflow ex
 ## Setup
 
 1. Review this README and the exported JSON before importing.
-2. Import the JSON into a compatible n8n instance / Vapi assistant configuration.
+2. Load the JSON into a Vapi assistant configuration (this is not an n8n import).
 3. Replace all `YOUR_*` placeholders and reconnect credentials in your own environment.
 4. Confirm provider node versions, API permissions, data schema, webhook URLs and timezone.
-5. Keep the workflow inactive until the validation tests pass.
+5. Keep the assistant in test mode until the validation tests pass.
 
 ## Limitations and production checklist
 
